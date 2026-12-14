@@ -13,11 +13,13 @@ function generateResetToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
-export async function requestPasswordReset(email: string): Promise<void> {
+export async function requestPasswordReset(
+  email: string
+): Promise<{ devResetUrl?: string }> {
   const user = await prisma.user.findUnique({ where: { email } });
 
   if (!user) {
-    return;
+    return {};
   }
 
   await prisma.passwordResetToken.deleteMany({
@@ -38,7 +40,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
     },
   });
 
-  await sendPasswordResetEmail({
+  return sendPasswordResetEmail({
     to: user.email,
     name: user.name,
     resetUrl: buildPasswordResetUrl(token),

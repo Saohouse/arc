@@ -18,14 +18,13 @@ async function forgotPassword(prevState: any, formData: FormData) {
   }
 
   try {
-    await requestPasswordReset(email);
+    const result = await requestPasswordReset(email);
+    return { success: true, devResetUrl: result.devResetUrl };
   } catch {
     return {
       error: "We couldn't send the reset email right now. Please try again later.",
     };
   }
-
-  return { success: true };
 }
 
 export default async function ForgotPasswordPage() {

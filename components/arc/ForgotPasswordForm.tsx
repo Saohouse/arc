@@ -8,7 +8,7 @@ type ForgotPasswordFormProps = {
   action: (
     prevState: any,
     formData: FormData
-  ) => Promise<{ error?: string; success?: boolean } | void>;
+  ) => Promise<{ error?: string; success?: boolean; devResetUrl?: string } | void>;
 };
 
 function SubmitButton() {
@@ -33,9 +33,18 @@ export function ForgotPasswordForm({ action }: ForgotPasswordFormProps) {
       <div className="space-y-6">
         <div className="rounded-md border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-950/30">
           <p className="text-sm text-green-800 dark:text-green-400">
-            If an account exists with that email, we sent a password reset link.
-            Check your inbox and spam folder — the link expires in 1 hour.
+            {state.devResetUrl
+              ? "Email isn't configured locally, so the reset link is shown here. It expires in 1 hour."
+              : "If an account exists with that email, we sent a password reset link. Check your inbox and spam folder — the link expires in 1 hour."}
           </p>
+          {state.devResetUrl && (
+            <a
+              href={state.devResetUrl}
+              className="mt-3 block break-all text-sm font-medium text-green-900 underline dark:text-green-300"
+            >
+              {state.devResetUrl}
+            </a>
+          )}
         </div>
         <p className="text-center text-sm text-muted-foreground">
           <Link href="/login" className="font-medium hover:underline">

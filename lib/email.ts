@@ -15,12 +15,12 @@ export async function sendPasswordResetEmail({
   to: string;
   name: string;
   resetUrl: string;
-}) {
+}): Promise<{ devResetUrl?: string }> {
   if (!resend) {
     if (process.env.NODE_ENV === "development") {
       console.log("[dev] Password reset email skipped — RESEND_API_KEY not set");
       console.log(`[dev] Reset link for ${to}: ${resetUrl}`);
-      return;
+      return { devResetUrl: resetUrl };
     }
 
     throw new Error("Email service is not configured");
@@ -55,6 +55,8 @@ export async function sendPasswordResetEmail({
   if (error) {
     throw new Error(error.message);
   }
+
+  return {};
 }
 
 export function buildPasswordResetUrl(token: string): string {
