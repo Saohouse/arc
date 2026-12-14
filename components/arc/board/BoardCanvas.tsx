@@ -89,12 +89,14 @@ import {
   type StoredEdge,
   type StoredNode,
 } from "@/lib/board-types";
+import { useAppearance } from "@/components/arc/ThemeToggle";
 import { CARD_WIDTH, GRID, alignToNeighbours, estimateCardHeight, gridLayout, parsePaste, snap, type Box, type Guides } from "@/lib/board-layout";
 import {
   getBoardContext,
   getBoardState,
   promoteCard,
   resetShareLink,
+  setBoardLook,
   saveBoard,
   setBoardVisibility,
   uploadBoardImage,
@@ -1002,6 +1004,10 @@ export type BoardCanvasProps = {
   storyName?: string | null;
   visibility?: "private" | "public";
   shareToken?: string | null;
+  /** True for the board's owner. Their skin and mode are remembered so the public link looks the same. */
+  isOwner?: boolean;
+  /** The skin and mode currently remembered for the board, as "skin:mode". */
+  look?: string | null;
   /** Canon entries of the board's story. For public boards, only the ones that have a card. */
   entities?: BoardEntity[];
 };
@@ -1016,12 +1022,24 @@ export function BoardCanvas(props: BoardCanvasProps) {
 
 type SaveState = "saved" | "saving" | "error";
 
-function Canvas({ boardId, title: initialTitle, doc, mode, storyName, visibility: initialVisibility, shareToken: initialToken, entities = [] }: BoardCanvasProps) {
+function Canvas({ boardId, title: initialTitle, doc, mode, storyName, visibility: initialVisibility, shareToken: initialToken, entities = [], isOwner = false, look = null }: BoardCanvasProps) {
   const readOnly = mode !== "edit";
   const [entityList, setEntityList] = useState(entities);
   const entityMap = useMemo(() => new Map(entityList.map((e) => [entityKey(e.type, e.id), e])), [entityList]);
   // Public pages get no @mention list: only entries that already have a card are sent to them.
   const mentionables: Mentionable[] = useMemo(() => (mode === "public" ? [] : entityList), [mode, entityList]);
+  // Remember how the owner is viewing the board; the public link is shown in the same skin and mode.
+  const appearance = useAppearance();
+  const sentLook = useRef(look);
+  useEffect(() => {
+    if (mode !== "edit" || !isOwner || sentLook.current === appearance) return;
+    sentLook.current = appearance;
+    const [skin, shade] = appearance.split(":");
+    setBoardLook(boardId, { skin, mode: shade === "dark" ? "dark" : "light" }).catch(() => {
+      sentLook.current = null;
+    });
+  }, [appearance, boardId, isOwner, mode]);
+
   const [snapMode, setSnapMode] = useSnapMode();
   const grid = snapMode === "grid";
   const [snapOpen, setSnapOpen] = useState(false);
@@ -2377,6 +2395,30 @@ function Canvas({ boardId, title: initialTitle, doc, mode, storyName, visibility
                   </div>
                 </div>
               )}
+            </Panel>
+          )}
+
+          {mode === "public" && (
+            <Panel position="top-left" className="!m-3">
+              <div className="flex items-center gap-2 rounded-xl border bg-popover/95 px-2 py-1.5 shadow-sm backdrop-blur">
+                <span className="max-w-[60vw] truncate px-1.5 text-sm font-semibold">{title}</span>
+                {storyName && <span className="hidden text-xs text-muted-foreground md:inline">{storyName}</span>}
+                <span className="pl-2 pr-2.5 text-xs text-muted-foreground">View only</span>
+              </div>
+            </Panel>
+          )}
+          {mode === "public" && initialToken && (
+            <Panel position="top-right" className="!m-3">
+              <div className="flex items-center gap-1.5 rounded-xl border bg-popover/95 px-2 py-1.5 shadow-sm backdrop-blur">
+                <a
+                  href={`/share/${initialToken}/raw`}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-foreground hover:bg-muted"
+                  data-tip="Open a plain-text version of this board"
+                >
+                  <Copy className="h-4 w-4" />
+                  <span className="hidden sm:inline">Text version</span>
+                </a>
+              </div>
             </Panel>
           )}
 

@@ -43,9 +43,14 @@ function apply(skin: string, dark: boolean) {
   listeners.forEach((listener) => listener());
 }
 
+/** The current appearance as "skin:mode", e.g. "ghost:dark". Updates when the user switches. */
+export function useAppearance() {
+  return useSyncExternalStore(subscribe, read, () => "simple:light");
+}
+
 /** Sidebar control: pick a skin, and light or dark within it. */
 export function ThemeToggle() {
-  const [skin, mode] = useSyncExternalStore(subscribe, read, () => "simple:light").split(":") as [SkinId, string];
+  const [skin, mode] = useAppearance().split(":") as [SkinId, string];
   const dark = mode === "dark";
 
   return (

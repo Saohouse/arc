@@ -6,7 +6,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { getCurrentUser } from "./auth";
 import { buildBoardContext, getBoardAccess } from "./boards";
-import { parseBoardDoc, type BoardEntity, type EntityType } from "./board-types";
+import { parseBoardDoc, parseBoardLook, type BoardEntity, type BoardLook, type EntityType } from "./board-types";
 import { boardImagePrefix, cleanupBoardImages } from "./board-images";
 import { saveImageUpload } from "./uploads";
 
@@ -46,13 +46,17 @@ export type SaveResult =
  * out-of-date editor can never overwrite newer work.
  */
 export async function saveBoard(id: string, update: { title?: string; doc?: unknown; base: string }): Promise<SaveResult> {
-  await requireBoard(id, { edit: true });
+  const { board } = await requireBoard(id, { edit: true });
   const base = new Date(update.base);
   if (Number.isNaN(base.getTime())) throw new Error("Missing board version");
 
   const data: Prisma.BoardUpdateManyMutationInput = { updatedAt: new Date() };
   if (typeof update.title === "string") data.title = update.title.trim().slice(0, 120) || "Untitled board";
-  if (update.doc !== undefined) data.data = parseBoardDoc(update.doc) as unknown as Prisma.InputJsonValue;
+  if (update.doc !== undefined) {
+    // The look is stored beside the cards but saved separately (setBoardLook), so carry it over.
+    const look = parseBoardLook(board.data);
+    data.data = { ...parseBoardDoc(update.doc), ...(look ? { look } : {}) } as unknown as Prisma.InputJsonValue;
+  }
 
   const written = await prisma.board.updateMany({ where: { id, updatedAt: base }, data });
   const current = await prisma.board.findUniqueOrThrow({ where: { id }, select: { title: true, data: true, updatedAt: true } });
@@ -65,9 +69,11 @@ export async function setBoardVisibility(id: string, visibility: "private" | "pu
   const next = visibility === "public" ? "public" : "private";
   // Keep the token when going private, so turning sharing back on restores the
   // same link. resetShareLink() is how a link is killed for good.
+  // updatedAt is the board's content version (see saveBoard). Sharing settings are not content, so
+  // it is written back unchanged; otherwise the open editor's next save would be refused as out of date.
   const saved = await prisma.board.update({
     where: { id },
-    data: { visibility: next, shareToken: board.shareToken ?? (next === "public" ? newShareToken() : null) },
+    data: { visibility: next, shareToken: board.shareToken ?? (next === "public" ? newShareToken() : null), updatedAt: board.updatedAt },
     select: { visibility: true, shareToken: true },
   });
   revalidatePath("/boards");
@@ -75,10 +81,10 @@ export async function setBoardVisibility(id: string, visibility: "private" | "pu
 }
 
 export async function resetShareLink(id: string) {
-  await requireBoard(id, { edit: true });
+  const { board } = await requireBoard(id, { edit: true });
   return prisma.board.update({
     where: { id },
-    data: { shareToken: newShareToken() },
+    data: { shareToken: newShareToken(), updatedAt: board.updatedAt },
     select: { visibility: true, shareToken: true },
   });
 }
@@ -137,4 +143,18 @@ export async function promoteCard(
 export async function getBoardState(id: string) {
   const { board } = await requireBoard(id, { edit: false });
   return { title: board.title, doc: parseBoardDoc(board.data), updatedAt: board.updatedAt.toISOString() };
+}
+
+/**
+ * Remember the skin and mode the owner is viewing the board in, so its public link looks the same
+ * to visitors. Only the owner sets it (members of a story board may each use a different skin), and
+ * it does not count as a content change.
+ */
+export async function setBoardLook(id: string, look: BoardLook) {
+  const { board, user } = await requireBoard(id, { edit: true });
+  if (board.ownerId !== user.id) return;
+  const clean = parseBoardLook({ look });
+  if (!clean) return;
+  const data = { ...(board.data as object), look: clean } as unknown as Prisma.InputJsonValue;
+  await prisma.board.updateMany({ where: { id, updatedAt: board.updatedAt }, data: { data, updatedAt: board.updatedAt } });
 }

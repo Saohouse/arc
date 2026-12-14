@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { buildBoardContext, entitiesOnBoard, getBoardEntities } from "@/lib/boards";
-import { parseBoardDoc } from "@/lib/board-types";
+import { parseBoardDoc, parseBoardLook } from "@/lib/board-types";
 import { BoardCanvas } from "@/components/arc/board/BoardCanvas";
 
 export const dynamic = "force-dynamic";
@@ -32,28 +32,25 @@ export default async function SharedBoardPage({ params }: { params: Promise<{ to
   const context = await buildBoardContext(board);
   const entities = entitiesOnBoard(await getBoardEntities(board.storyId), board.data);
 
+  const look = parseBoardLook(board.data) ?? { skin: "simple", mode: "light" as const };
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <header className="mb-4">
-        <div className="text-xs uppercase tracking-[0.15em] text-muted-foreground">ARC board{board.story ? ` · ${board.story.name}` : ""}</div>
-        <h1 className="mt-1 text-2xl font-bold">{board.title}</h1>
-      </header>
-
-      <div className="mb-8 h-[60vh] overflow-hidden rounded-xl border bg-background">
-        <BoardCanvas boardId={board.id} title={board.title} doc={parseBoardDoc(board.data)} mode="public" entities={entities} />
-      </div>
-
-      <section>
-        <div className="mb-2 flex items-baseline justify-between">
-          <h2 className="text-lg font-semibold">Text version</h2>
-          <a href={`/share/${token}/raw`} className="text-sm text-muted-foreground hover:underline">
-            Plain text
-          </a>
-        </div>
-        <article className="whitespace-pre-wrap rounded-xl border bg-card p-5 font-mono text-[13px] leading-relaxed">
-          {context}
-        </article>
-      </section>
+    // The whole screen is the board, exactly as its owner sees it (same skin and mode), minus anything
+    // that edits. `data-skin` and the mode class here restyle everything inside, whatever the visitor's
+    // own settings are.
+    <div data-skin={look.skin} className={`arc-skin-scope ${look.mode} arc-board-surface fixed inset-0 z-50 bg-background text-foreground`}>
+      <BoardCanvas
+        boardId={board.id}
+        title={board.title}
+        doc={parseBoardDoc(board.data)}
+        mode="public"
+        storyName={board.story?.name ?? null}
+        shareToken={token}
+        entities={entities}
+      />
+      {/* The text version stays in the page source for ChatGPT and other readers that don't run
+          JavaScript; people use the "Text version" button instead. */}
+      <article className="sr-only whitespace-pre-wrap">{context}</article>
     </div>
   );
 }

@@ -87,6 +87,16 @@ export function boardTextStyle(data: { font?: string; size?: string; align?: str
   };
 }
 
+/** The skin and mode a board's owner last viewed it in. Public links are shown the same way. */
+export type BoardLook = { skin: string; mode: "light" | "dark" };
+export const BOARD_SKINS = ["simple", "retro", "neon", "ghost"];
+
+export function parseBoardLook(data: unknown): BoardLook | null {
+  const look = (data as { look?: { skin?: unknown; mode?: unknown } } | null)?.look;
+  if (!look || typeof look.skin !== "string" || !BOARD_SKINS.includes(look.skin)) return null;
+  return { skin: look.skin, mode: look.mode === "dark" ? "dark" : "light" };
+}
+
 const KINDS = new Set<BoardNodeKind>(["note", "image", "link", "frame", "entity"]);
 
 function num(value: unknown): number | undefined {

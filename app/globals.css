@@ -668,7 +668,8 @@ html {
   color-scheme: light;
 }
 
-html.dark {
+html.dark,
+.arc-skin-scope.dark {
   --board-dot: #3a3f4d;
   --board-line: #23262f;
   --board-edge: #94a3b8;
@@ -2041,4 +2042,27 @@ html:has(.arc-board-surface) body::after {
 .arc-rotate-zone-br {
   right: calc(-42px * var(--handle-scale));
   bottom: calc(-42px * var(--handle-scale));
+}
+
+/* --- public board links: a wrapper that carries the owner's skin and mode (app/share/[token]/page.tsx) ---
+   Fonts and colours are inherited as computed values, so they have to be re-applied where the skin changes. */
+.arc-skin-scope {
+  font-family: var(--skin-body);
+  color: var(--foreground);
+}
+
+/* a light-mode board seen by a visitor whose own setting is dark: restore the simple skin's light colours */
+.arc-skin-scope.light[data-skin="simple"] {
+  --background: oklch(0.99 0.002 120);
+  --foreground: oklch(0.15 0.01 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.15 0.01 260);
+  --muted: oklch(0.97 0.005 260);
+  --muted-foreground: oklch(0.50 0.01 260);
+  --border: oklch(0.93 0.01 260);
+  --ring: oklch(0.55 0.20 280);
+  --board-dot: #cbd5e1;
+  --board-line: #e8edf3;
+  --board-edge: #64748b;
+  color-scheme: light;
 }
