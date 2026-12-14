@@ -11,6 +11,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Public board links (/share/<token>). The page itself checks the board is public.
+  if (pathname.startsWith("/share/")) {
+    return NextResponse.next();
+  }
+
   // Check for session cookie
   const sessionToken = request.cookies.get("session")?.value;
 

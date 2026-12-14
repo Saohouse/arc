@@ -6,9 +6,11 @@ import { Menu, X } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { StorySelector } from "@/components/arc/StorySelector";
 import { UserMenu } from "@/components/arc/UserMenu";
+import { ThemeToggle } from "@/components/arc/ThemeToggle";
 
 const nav = [
   { href: "/archive", label: "Archive", icon: "📚" },
+  { href: "/boards", label: "Boards", icon: "🧠" },
   { href: "/episodes", label: "Episodes", icon: "📺" },
   { href: "/timeline", label: "Timeline", icon: "📅" },
   { href: "/relationships", label: "Relationships", icon: "🔗" },
@@ -57,10 +59,11 @@ export function ArcShellClient({
         className="mb-2 block group"
         onClick={() => setIsMobileMenuOpen(false)}
       >
-        <div className="text-2xl font-bold tracking-tight text-foreground group-hover:text-foreground transition-colors">
-          ARC
+        <div className="flex items-baseline gap-2">
+          <span className="arc-logo text-3xl">ARC</span>
         </div>
-        <div className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground mt-1.5 group-hover:text-accent transition-colors">
+        <div className="arc-stripe mt-1" aria-hidden />
+        <div className="font-pixel text-[10px] uppercase tracking-[0.15em] text-muted-foreground mt-1.5 group-hover:text-accent transition-colors">
           Archive · Relationships · Continuity
         </div>
       </Link>
@@ -91,6 +94,7 @@ export function ArcShellClient({
       {currentUser && (
         <>
           <Separator className="my-3 bg-border/50" />
+          <ThemeToggle />
           <UserMenu user={currentUser} />
         </>
       )}
@@ -109,9 +113,7 @@ export function ArcShellClient({
         <div className="lg:hidden fixed top-0 left-0 right-0 z-40 glass-strong border-b border-border/50">
           <div className="flex items-center justify-between px-4 py-3 safe-area-inset-top">
             <Link href="/" className="flex items-center gap-2">
-              <span className="text-xl font-bold tracking-tight text-foreground">
-                ARC
-              </span>
+              <span className="arc-logo text-xl">ARC</span>
             </Link>
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

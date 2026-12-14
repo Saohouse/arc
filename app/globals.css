@@ -6,8 +6,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  --font-display: var(--font-display);
+  --font-pixel: var(--font-pixel);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -613,4 +615,1430 @@
     border-top: 2px solid var(--border);
     margin: 2rem 0;
   }
+}
+
+/* Brain-dump boards (components/arc/board) */
+.arc-board .board-handle {
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 2px solid #64748b;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.arc-board .react-flow__node:hover .board-handle,
+.arc-board .react-flow__node.selected .board-handle,
+.arc-board .react-flow__handle.connectingfrom,
+.arc-board .react-flow__handle.connectingto {
+  opacity: 1;
+}
+.arc-board-readonly .board-handle {
+  display: none;
+}
+.arc-board .react-flow__edge-textbg {
+  fill: #f8fafc;
+}
+
+/* ==========================================================================
+   ARC SKINS
+   <html> carries two independent settings, both set before first paint in
+   app/layout.tsx and switched by components/arc/ThemeToggle.tsx:
+
+     data-skin = "simple" | "retro" | "neon"   the overall design
+     class     = "light"  | "dark"             the mode within that design
+
+   simple  the original clean look, system font. Its colours are the :root and
+           .dark tokens at the top of this file.
+   retro   old desktop: paper and ink, black outlines, hard shadows, pixel headings.
+   neon    violet, hot pink and cyan, techno type, faint scanlines in dark.
+   ghost   soft Y2K futurism: mist, frosted glass, pill shapes, wide rounded
+           type, cobalt blue. Dark mode is black with a white glow.
+
+   To add a skin: add its name in ThemeToggle.tsx and a section like the ones below.
+   ========================================================================== */
+
+/* ---------- shared by every skin ---------- */
+html {
+  --skin-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --skin-heading: var(--skin-body);
+  --board-dot: #cbd5e1;
+  --board-line: #e8edf3;
+  --board-edge: #64748b;
+  --guide: #e0245e;
+  color-scheme: light;
+}
+
+html.dark {
+  --board-dot: #3a3f4d;
+  --board-line: #23262f;
+  --board-edge: #94a3b8;
+  --guide: #ff4d8d;
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--skin-body);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--skin-heading);
+}
+
+.font-pixel {
+  font-family: var(--font-pixel), var(--font-code), monospace;
+}
+
+.arc-logo {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.arc-stripe {
+  display: none;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+/* The base button hover paints a near-white fill, which is wrong on any dark background. */
+.dark button[type="button"]:not(:disabled):not([class*="delete"]):hover,
+.dark .btn-secondary:hover {
+  background-color: oklch(1 0 0 / 0.07);
+}
+
+.dark a.rounded.border:not(.bg-foreground):not(:disabled):hover,
+.dark a.rounded-md.border:not(.bg-foreground):not(:disabled):hover {
+  background-color: oklch(1 0 0 / 0.06);
+}
+
+/* A pressed toggle (e.g. the active skin) keeps its fill when hovered. */
+html button[type="button"][aria-pressed="true"]:not(:disabled):hover {
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+/* ---------- board canvas (follows whichever skin is active) ---------- */
+
+
+/* =============================== RETRO =============================== */
+/* Everything is drawn from three colours: --ink (lines and text), --paper
+   (cards) and --desk (the background). Dark mode swaps them. */
+[data-skin="retro"] {
+  --ink: oklch(0.18 0.005 90);
+  --paper: oklch(0.985 0.008 95);
+  --desk: oklch(0.90 0.014 95);
+  --retro-accent: oklch(0.50 0.17 265);
+  --skin-body: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --skin-heading: var(--font-pixel), var(--font-body), sans-serif;
+
+  --radius: 0.375rem;
+  --background: var(--desk);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: color-mix(in oklab, var(--ink) 10%, var(--desk));
+  --secondary-foreground: var(--ink);
+  --muted: color-mix(in oklab, var(--ink) 8%, var(--desk));
+  --muted-foreground: color-mix(in oklab, var(--ink) 68%, var(--desk));
+  --accent: var(--retro-accent);
+  --accent-foreground: var(--paper);
+  --border: color-mix(in oklab, var(--ink) 82%, var(--desk));
+  --input: color-mix(in oklab, var(--ink) 82%, var(--desk));
+  --ring: var(--retro-accent);
+  --sidebar: color-mix(in oklab, var(--paper) 45%, var(--desk));
+  --sidebar-foreground: var(--ink);
+  --sidebar-border: var(--ink);
+  --board-dot: #a8a290;
+  --board-line: #cfcabb;
+  --board-edge: #26241f;
+}
+
+/* dark: warm phosphor on black, like a machine left on overnight */
+[data-skin="retro"].dark {
+  --ink: oklch(0.90 0.045 90);
+  --paper: oklch(0.21 0.008 90);
+  --desk: oklch(0.145 0.006 90);
+  --retro-accent: oklch(0.80 0.15 75);
+  --destructive: oklch(0.70 0.19 28);
+  --board-dot: #5a5546;
+  --board-line: #2c2a24;
+  --board-edge: #e6dcc0;
+}
+
+[data-skin="retro"] body {
+  letter-spacing: 0;
+  background-color: var(--desk);
+  /* fine checker dither, like an old desktop pattern */
+  background-image: repeating-conic-gradient(color-mix(in oklab, var(--ink) 5%, transparent) 0% 25%, transparent 0% 50%);
+  background-size: 4px 4px;
+}
+
+[data-skin="retro"] ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+[data-skin="retro"] h1,
+[data-skin="retro"] h2,
+[data-skin="retro"] h3 {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+[data-skin="retro"] .gradient-bg {
+  background: none;
+}
+
+[data-skin="retro"] .glass,
+[data-skin="retro"] .card-glass {
+  backdrop-filter: none;
+  background-color: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+[data-skin="retro"] .glass-strong {
+  backdrop-filter: none;
+  background-color: var(--sidebar);
+  border: 0;
+  border-right: 2px solid var(--ink);
+  box-shadow: none;
+}
+
+[data-skin="retro"] .arc-logo {
+  font-family: var(--font-pixel), sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+/* six-colour stripe under the logo */
+[data-skin="retro"] .arc-stripe {
+  display: block;
+  height: 6px;
+  width: 4.5rem;
+  background: linear-gradient(90deg, #61bb46 0 16.6%, #fdb827 0 33.3%, #f5821f 0 50%, #e03a3e 0 66.6%, #963d97 0 83.3%, #009ddc 0);
+}
+
+[data-skin="retro"] .nav-link {
+  font-family: var(--font-code), monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 0;
+  color: var(--ink);
+}
+
+/* menu-style highlight: the row inverts */
+[data-skin="retro"] .nav-link:hover,
+[data-skin="retro"] button.nav-link:not(:disabled):hover {
+  background-color: var(--ink);
+  color: var(--paper);
+  transform: none;
+  box-shadow: none;
+}
+
+[data-skin="retro"] .nav-link::before {
+  display: none;
+}
+
+[data-skin="retro"] .card-enhanced {
+  background-color: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+[data-skin="retro"] .card-enhanced:hover {
+  border-color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: translate(-3px, -3px);
+}
+
+[data-skin="retro"] button[type="submit"]:not(:disabled),
+[data-skin="retro"] .btn-primary {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+  font-family: var(--font-pixel), sans-serif;
+  letter-spacing: 0.04em;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
+}
+
+[data-skin="retro"] button[type="submit"]:not(:disabled):hover,
+[data-skin="retro"] .btn-primary:hover {
+  transform: none;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink), 4px 4px 0 4px color-mix(in oklab, var(--ink) 30%, transparent);
+}
+
+[data-skin="retro"] button[type="button"]:not(:disabled):not([class*="delete"]):hover,
+[data-skin="retro"] .btn-secondary:hover {
+  transform: none;
+  box-shadow: none;
+  background-color: color-mix(in oklab, var(--ink) 10%, transparent);
+}
+
+[data-skin="retro"] a.rounded.bg-foreground:not(:disabled),
+[data-skin="retro"] a.rounded-md.bg-foreground:not(:disabled) {
+  background: var(--ink);
+}
+
+[data-skin="retro"] a.rounded.border:not(.bg-foreground):not(:disabled):hover,
+[data-skin="retro"] a.rounded-md.border:not(.bg-foreground):not(:disabled):hover {
+  transform: none;
+  background-color: var(--paper);
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+[data-skin="retro"] input[type="text"]:focus,
+[data-skin="retro"] input[type="email"]:focus,
+[data-skin="retro"] input[type="password"]:focus,
+[data-skin="retro"] textarea:focus,
+[data-skin="retro"] select:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  outline: none;
+}
+
+/* =============================== NEON =============================== */
+[data-skin="neon"] {
+  --neon-pink: oklch(0.60 0.26 350);
+  --neon-cyan: oklch(0.58 0.13 215);
+  --neon-violet: oklch(0.52 0.25 300);
+  --skin-body: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --skin-heading: var(--font-display), var(--font-body), sans-serif;
+
+  --radius: 0.375rem;
+  --background: oklch(0.97 0.012 320);
+  --foreground: oklch(0.20 0.04 300);
+  --card: oklch(0.995 0.004 320);
+  --card-foreground: oklch(0.20 0.04 300);
+  --popover: oklch(0.995 0.004 320);
+  --popover-foreground: oklch(0.20 0.04 300);
+  --primary: var(--neon-pink);
+  --primary-foreground: oklch(0.99 0.004 320);
+  --secondary: oklch(0.93 0.025 320);
+  --secondary-foreground: oklch(0.20 0.04 300);
+  --muted: oklch(0.94 0.02 320);
+  --muted-foreground: oklch(0.46 0.04 300);
+  --accent: var(--neon-cyan);
+  --accent-foreground: oklch(0.99 0.004 320);
+  --border: oklch(0.84 0.04 320);
+  --input: oklch(0.84 0.04 320);
+  --ring: var(--neon-cyan);
+  --sidebar: oklch(0.985 0.008 320);
+  --sidebar-foreground: oklch(0.20 0.04 300);
+  --board-dot: #d2bfdc;
+  --board-line: #eadff0;
+  --board-edge: #0e7490;
+}
+
+[data-skin="neon"].dark {
+  --neon-pink: oklch(0.72 0.25 350);
+  --neon-cyan: oklch(0.87 0.15 200);
+  --neon-violet: oklch(0.62 0.25 300);
+
+  --background: oklch(0.13 0.025 300);
+  --foreground: oklch(0.95 0.012 320);
+  --card: oklch(0.17 0.032 300);
+  --card-foreground: oklch(0.95 0.012 320);
+  --popover: oklch(0.16 0.032 300);
+  --popover-foreground: oklch(0.95 0.012 320);
+  --primary-foreground: oklch(0.14 0.03 320);
+  --secondary: oklch(0.23 0.045 300);
+  --secondary-foreground: oklch(0.95 0.012 320);
+  --muted: oklch(0.21 0.035 300);
+  --muted-foreground: oklch(0.72 0.04 300);
+  --accent-foreground: oklch(0.16 0.03 240);
+  --destructive: oklch(0.68 0.23 22);
+  --border: oklch(0.31 0.055 300);
+  --input: oklch(0.31 0.055 300);
+  --sidebar: oklch(0.14 0.03 300);
+  --sidebar-foreground: oklch(0.95 0.012 320);
+  --board-dot: #4a3a5e;
+  --board-line: #2b2038;
+  --board-edge: #67e8f9;
+}
+
+[data-skin="neon"] body {
+  letter-spacing: 0;
+  background-color: var(--background);
+  /* two glows over a faint grid */
+  background-image:
+    radial-gradient(60rem 32rem at 88% -8%, color-mix(in oklab, var(--neon-pink) 16%, transparent), transparent 60%),
+    radial-gradient(52rem 30rem at -8% 108%, color-mix(in oklab, var(--neon-cyan) 11%, transparent), transparent 60%),
+    linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+/* CRT scanlines in dark mode, kept faint enough not to get in the way of reading */
+[data-skin="neon"].dark body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, oklch(0 0 0 / 0.07) 2px 3px);
+}
+
+[data-skin="neon"] ::selection {
+  background: var(--neon-pink);
+  color: var(--background);
+}
+
+[data-skin="neon"] h1,
+[data-skin="neon"] h2,
+[data-skin="neon"] h3 {
+  letter-spacing: 0.005em;
+}
+
+[data-skin="neon"] h1 {
+  text-transform: uppercase;
+  text-shadow: 0 0 28px color-mix(in oklab, var(--neon-pink) 35%, transparent);
+}
+
+[data-skin="neon"] .gradient-bg {
+  background: none;
+}
+
+[data-skin="neon"] .glass,
+[data-skin="neon"] .card-glass {
+  background-color: color-mix(in oklab, var(--card) 75%, transparent);
+  border-color: var(--border);
+}
+
+[data-skin="neon"] .glass-strong {
+  background-color: color-mix(in oklab, var(--sidebar) 88%, transparent);
+  border-color: transparent;
+  border-right: 1px solid color-mix(in oklab, var(--neon-pink) 30%, transparent);
+}
+
+[data-skin="neon"] .arc-logo {
+  font-family: var(--font-cyber), var(--font-display), sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(100deg, var(--neon-pink), var(--neon-violet) 55%, var(--neon-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-skin="neon"] .nav-link {
+  font-family: var(--font-code), monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+}
+
+[data-skin="neon"] .nav-link:hover,
+[data-skin="neon"] button.nav-link:not(:disabled):hover {
+  background-color: color-mix(in oklab, var(--neon-pink) 10%, transparent);
+  color: var(--neon-pink);
+  transform: translateX(3px);
+  box-shadow: none;
+}
+
+[data-skin="neon"] .nav-link::before {
+  width: 3px;
+  border-radius: 0;
+  background: var(--neon-pink);
+  box-shadow: 0 0 10px var(--neon-pink);
+}
+
+/* cards: flat, hard-edged, with an offset shadow on hover */
+[data-skin="neon"] .card-enhanced {
+  background-color: color-mix(in oklab, var(--card) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+[data-skin="neon"] .card-enhanced:hover {
+  border-color: var(--neon-pink);
+  box-shadow: 5px 5px 0 var(--neon-pink);
+  transform: translate(-3px, -3px);
+}
+
+[data-skin="neon"] button[type="submit"]:not(:disabled),
+[data-skin="neon"] .btn-primary {
+  background: linear-gradient(100deg, var(--neon-pink), var(--neon-violet)) !important;
+  color: oklch(0.99 0 0) !important;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-skin="neon"] button[type="submit"]:not(:disabled):hover,
+[data-skin="neon"] .btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--neon-cyan);
+}
+
+[data-skin="neon"] button[type="button"]:not(:disabled):not([class*="delete"]):hover,
+[data-skin="neon"] .btn-secondary:hover {
+  transform: none;
+  box-shadow: none;
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+[data-skin="neon"] a.rounded.bg-foreground:not(:disabled),
+[data-skin="neon"] a.rounded-md.bg-foreground:not(:disabled) {
+  background: var(--foreground);
+}
+
+[data-skin="neon"] a.rounded.border:not(.bg-foreground):not(:disabled):hover,
+[data-skin="neon"] a.rounded-md.border:not(.bg-foreground):not(:disabled):hover {
+  background-color: color-mix(in oklab, var(--neon-pink) 8%, transparent);
+  border-color: var(--neon-pink);
+  box-shadow: 3px 3px 0 color-mix(in oklab, var(--neon-pink) 60%, transparent);
+}
+
+[data-skin="neon"] input[type="text"]:focus,
+[data-skin="neon"] input[type="email"]:focus,
+[data-skin="neon"] input[type="password"]:focus,
+[data-skin="neon"] textarea:focus,
+[data-skin="neon"] select:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 1px var(--neon-cyan), 0 0 18px color-mix(in oklab, var(--neon-cyan) 25%, transparent);
+  outline: none;
+}
+
+/* =============================== GHOST =============================== */
+/* Soft Y2K futurism. --ink is the text/line colour, --mist-a and --mist-b are
+   the two blurred shapes drifting behind everything, --cobalt is the accent. */
+[data-skin="ghost"] {
+  --ink: oklch(0.27 0.012 240);
+  --cobalt: oklch(0.40 0.24 268);
+  --mist-a: oklch(0.72 0.035 220 / 0.40);
+  --mist-b: oklch(0.62 0.07 165 / 0.22);
+  --frost: oklch(1 0 0 / 0.55);
+  --hairline: color-mix(in oklab, var(--ink) 16%, transparent);
+  --skin-body: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --skin-heading: var(--font-wide), var(--font-body), sans-serif;
+
+  --radius: 1rem;
+  --background: oklch(0.945 0.008 220);
+  --foreground: var(--ink);
+  --card: oklch(0.985 0.004 220);
+  --card-foreground: var(--ink);
+  --popover: oklch(0.985 0.004 220);
+  --popover-foreground: var(--ink);
+  --primary: var(--cobalt);
+  --primary-foreground: oklch(0.97 0.012 95);
+  --secondary: oklch(0.90 0.012 220);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.905 0.01 220);
+  --muted-foreground: oklch(0.50 0.015 240);
+  --accent: var(--cobalt);
+  --accent-foreground: oklch(0.97 0.012 95);
+  --border: oklch(0.83 0.012 230);
+  --input: oklch(0.83 0.012 230);
+  --ring: var(--cobalt);
+  --sidebar: oklch(0.97 0.006 220);
+  --sidebar-foreground: var(--ink);
+  --board-dot: #b9c2c8;
+  --board-line: #dde3e6;
+  --board-edge: #2a2ad0;
+  --guide: #2a2ad0;
+}
+
+[data-skin="ghost"].dark {
+  --ink: oklch(0.94 0.004 240);
+  --cobalt: oklch(0.68 0.19 268);
+  --mist-a: oklch(1 0 0 / 0.08);
+  --mist-b: oklch(0.55 0.2 268 / 0.12);
+  --frost: oklch(1 0 0 / 0.045);
+  --background: oklch(0.125 0.004 240);
+  --card: oklch(0.165 0.005 240);
+  --popover: oklch(0.165 0.005 240);
+  --primary-foreground: oklch(0.12 0.01 240);
+  --secondary: oklch(0.21 0.006 240);
+  --muted: oklch(0.20 0.006 240);
+  --muted-foreground: oklch(0.68 0.01 240);
+  --accent-foreground: oklch(0.12 0.01 240);
+  --destructive: oklch(0.70 0.19 25);
+  --border: oklch(0.29 0.008 240);
+  --input: oklch(0.29 0.008 240);
+  --sidebar: oklch(0.14 0.004 240);
+  --board-dot: #3d4046;
+  --board-line: #222428;
+  --board-edge: #e8eaee;
+  --guide: #8f9bff;
+}
+
+[data-skin="ghost"] body {
+  letter-spacing: 0;
+  background-color: var(--background);
+  /* two out-of-focus shapes */
+  background-image:
+    radial-gradient(38rem 30rem at 72% 18%, var(--mist-a), transparent 68%),
+    radial-gradient(46rem 26rem at 18% 96%, var(--mist-b), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* film grain over everything, very light */
+[data-skin="ghost"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.10;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-skin="ghost"].dark body::after {
+  mix-blend-mode: screen;
+  opacity: 0.05;
+  filter: invert(1);
+}
+
+[data-skin="ghost"] ::selection {
+  background: var(--cobalt);
+  color: var(--primary-foreground);
+}
+
+/* wide, rounded headings with a soft out-of-focus halo */
+[data-skin="ghost"] h1,
+[data-skin="ghost"] h2,
+[data-skin="ghost"] h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+[data-skin="ghost"] h1 {
+  text-transform: lowercase;
+  text-shadow: 0 0 22px color-mix(in oklab, var(--ink) 38%, transparent);
+}
+
+[data-skin="ghost"] .gradient-bg {
+  background: none;
+}
+
+[data-skin="ghost"] .glass,
+[data-skin="ghost"] .card-glass,
+[data-skin="ghost"] .glass-strong {
+  backdrop-filter: blur(28px) saturate(1.2);
+  background-color: var(--frost);
+  border: 1px solid var(--hairline);
+}
+
+[data-skin="ghost"] .glass-strong {
+  border-width: 0 1px 0 0;
+  box-shadow: none;
+}
+
+[data-skin="ghost"] .arc-logo {
+  font-family: var(--font-wide), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--ink);
+  text-shadow: 0 0 14px color-mix(in oklab, var(--ink) 45%, transparent);
+}
+
+[data-skin="ghost"] .nav-link {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+}
+
+[data-skin="ghost"] .nav-link:hover,
+[data-skin="ghost"] button.nav-link:not(:disabled):hover {
+  background-color: color-mix(in oklab, var(--ink) 7%, transparent);
+  color: var(--ink);
+  transform: none;
+  box-shadow: none;
+}
+
+/* a small dot instead of the usual bar */
+[data-skin="ghost"] .nav-link::before {
+  left: 0.3rem;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cobalt);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+[data-skin="ghost"] .nav-link:hover::before {
+  height: 6px;
+  opacity: 1;
+}
+
+[data-skin="ghost"] .card-enhanced {
+  backdrop-filter: blur(20px) saturate(1.2);
+  background-color: var(--frost);
+  border: 1px solid var(--hairline);
+  border-radius: 1.5rem;
+  box-shadow: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+[data-skin="ghost"] .card-enhanced:hover {
+  border-color: var(--cobalt);
+  box-shadow: 0 18px 50px -12px color-mix(in oklab, var(--cobalt) 35%, transparent);
+  transform: translateY(-3px);
+}
+
+[data-skin="ghost"].dark .card-enhanced:hover {
+  border-color: color-mix(in oklab, var(--ink) 60%, transparent);
+  box-shadow: 0 0 44px -6px oklch(1 0 0 / 0.22);
+}
+
+[data-skin="ghost"] button[type="submit"]:not(:disabled),
+[data-skin="ghost"] .btn-primary {
+  background: var(--cobalt) !important;
+  color: var(--primary-foreground) !important;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+[data-skin="ghost"] button[type="submit"]:not(:disabled):hover,
+[data-skin="ghost"] .btn-primary:hover {
+  transform: none;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--cobalt) 22%, transparent);
+}
+
+[data-skin="ghost"] button[type="button"]:not(:disabled):not([class*="delete"]):hover,
+[data-skin="ghost"] .btn-secondary:hover {
+  transform: none;
+  box-shadow: none;
+  background-color: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+
+[data-skin="ghost"] a.rounded.bg-foreground:not(:disabled),
+[data-skin="ghost"] a.rounded-md.bg-foreground:not(:disabled) {
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+[data-skin="ghost"] a.rounded.border:not(.bg-foreground):not(:disabled),
+[data-skin="ghost"] a.rounded-md.border:not(.bg-foreground):not(:disabled) {
+  border-radius: 999px;
+}
+
+[data-skin="ghost"] a.rounded.border:not(.bg-foreground):not(:disabled):hover,
+[data-skin="ghost"] a.rounded-md.border:not(.bg-foreground):not(:disabled):hover {
+  transform: none;
+  background-color: var(--frost);
+  border-color: var(--cobalt);
+  box-shadow: none;
+}
+
+[data-skin="ghost"] input[type="text"]:focus,
+[data-skin="ghost"] input[type="email"]:focus,
+[data-skin="ghost"] input[type="password"]:focus,
+[data-skin="ghost"] textarea:focus,
+[data-skin="ghost"] select:focus {
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--cobalt) 18%, transparent);
+  outline: none;
+}
+
+/* --- ghost on the board: mist behind the canvas, frosted pill toolbars, tracked labels --- */
+/* toolbars: lightly frosted, mostly opaque */
+[data-skin="ghost"] .arc-board .react-flow__panel > div {
+  background-color: color-mix(in oklab, var(--popover) 88%, transparent);
+  backdrop-filter: blur(24px) saturate(1.3);
+  border: 1px solid var(--hairline);
+  border-radius: 1.4rem;
+  box-shadow: none;
+}
+
+/* menus that open from a toolbar: fully solid, so the board never shows through */
+[data-skin="ghost"] .arc-board .react-flow__panel .absolute[class*="bg-popover"] {
+  background-color: var(--popover);
+  backdrop-filter: none;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 16px 40px -16px color-mix(in oklab, var(--ink) 50%, transparent);
+}
+
+/* only the toolbar buttons themselves get the tracked uppercase label, not the choices inside menus */
+[data-skin="ghost"] .arc-board .react-flow__panel button[data-tip],
+[data-skin="ghost"] .arc-board .react-flow__panel a {
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[data-skin="ghost"] .arc-board .react-flow__panel input {
+  font-family: var(--font-wide), sans-serif;
+  text-transform: lowercase;
+}
+
+/* softer cards and solid, rounder groups */
+[data-skin="ghost"] .arc-board .react-flow__node-note .arc-card,
+[data-skin="ghost"] .arc-board .react-flow__node-link .arc-card,
+[data-skin="ghost"] .arc-board .react-flow__node-entity .arc-card,
+[data-skin="ghost"] .arc-board .react-flow__node-image .arc-card {
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px -14px color-mix(in oklab, var(--ink) 55%, transparent);
+}
+
+[data-skin="ghost"] .arc-board .react-flow__node-frame > div {
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 2rem;
+  backdrop-filter: blur(6px);
+}
+
+/* --- retro on the board: square, outlined toolbars with hard shadows --- */
+[data-skin="retro"] .arc-board .react-flow__panel > div,
+[data-skin="retro"] .arc-board .react-flow__panel [class*="bg-popover"] {
+  background-color: var(--paper);
+  backdrop-filter: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.375rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+[data-skin="retro"] .arc-board .react-flow__panel button[data-tip],
+[data-skin="retro"] .arc-board .react-flow__panel input {
+  font-family: var(--font-pixel), sans-serif;
+}
+
+[data-skin="retro"] .arc-board .react-flow__node-note .arc-card,
+[data-skin="retro"] .arc-board .react-flow__node-link .arc-card,
+[data-skin="retro"] .arc-board .react-flow__node-entity .arc-card {
+  border: 1.5px solid #1c1b18;
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* --- neon on the board --- */
+[data-skin="neon"] .arc-board .react-flow__panel > div {
+  border-color: color-mix(in oklab, var(--neon-pink) 45%, transparent);
+  border-radius: 0.375rem;
+}
+
+[data-skin="neon"] .arc-board .react-flow__panel button[data-tip] {
+  font-family: var(--font-code), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* --- board tooltips: shown at once on hover, from the button's data-tip --- */
+.arc-board [data-tip] {
+  position: relative;
+}
+
+.arc-board [data-tip]:hover::after,
+.arc-board [data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.375rem;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--skin-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+}
+
+/* bottom bar: tooltips open upwards */
+.arc-board .react-flow__panel.bottom [data-tip]:hover::after,
+.arc-board .react-flow__panel.bottom [data-tip]:focus-visible::after {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* toolbars at the screen edges: keep tooltips on screen */
+.arc-board .react-flow__panel.right [data-tip]:hover::after,
+.arc-board .react-flow__panel.right [data-tip]:focus-visible::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.arc-board .react-flow__panel.left [data-tip]:hover::after,
+.arc-board .react-flow__panel.left [data-tip]:focus-visible::after {
+  left: 0;
+  transform: none;
+}
+
+/* --- the board is a plain, flat surface in every skin, so nothing competes with the images on it --- */
+.arc-board-surface {
+  background-color: var(--background);
+  background-image: none;
+}
+
+/* no grain or scanline overlay while a board is open, since it would sit on top of the images */
+html:has(.arc-board-surface) body::after {
+  display: none;
+}
+
+/* ==========================================================================
+   CARD HEADINGS
+   The optional title above a board card (CardHeading in BoardCanvas.tsx).
+   Each skin draws it differently. Sizes are in em, so the title grows with the
+   card's text size. Cards are always light-coloured, so these use fixed inks.
+   ========================================================================== */
+
+/* simple: a quiet bold title with a rule under it */
+.arc-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: -0.625rem -0.75rem 0.55rem;
+  padding: 0.5em 0.75rem;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  border-bottom: 1px solid rgb(0 0 0 / 0.12);
+  background: rgb(255 255 255 / 0.5);
+  color: #0f172a;
+  font-family: var(--skin-heading);
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.arc-card-heading--flush {
+  margin: 0;
+}
+
+.arc-card-heading-deco {
+  display: none;
+  flex: none;
+}
+
+.arc-card-heading-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* retro: a window title bar, pinstripes with the title set into them and a close box */
+[data-skin="retro"] .arc-card-heading {
+  justify-content: center;
+  position: relative;
+  padding: 0.35em 1.6em;
+  border-bottom: 1.5px solid #1c1b18;
+  background: repeating-linear-gradient(to bottom, #1c1b18 0 1px, #fbf9f1 1px 3px);
+  background-clip: content-box;
+  background-color: #fbf9f1;
+  font-family: var(--font-pixel), sans-serif;
+  font-weight: 600;
+}
+
+[data-skin="retro"] .arc-card-heading-deco {
+  display: block;
+  position: absolute;
+  left: 0.45em;
+  top: 50%;
+  width: 0.75em;
+  height: 0.75em;
+  transform: translateY(-50%);
+  border: 1.5px solid #1c1b18;
+  background: #fbf9f1;
+  box-shadow: 0 0 0 2px #fbf9f1;
+}
+
+[data-skin="retro"] .arc-card-heading-text {
+  padding: 0 0.5em;
+  background: #fbf9f1;
+  color: #1c1b18;
+}
+
+/* neon: a gradient bar with a cut corner and glowing caps */
+[data-skin="neon"] .arc-card-heading {
+  padding: 0.55em 0.75rem;
+  border-bottom: 0;
+  background: linear-gradient(100deg, oklch(0.62 0.26 350), oklch(0.5 0.25 300));
+  clip-path: polygon(0 0, 100% 0, 100% 55%, calc(100% - 0.9em) 100%, 0 100%);
+  color: #fff;
+  font-family: var(--font-cyber), var(--font-display), sans-serif;
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgb(255 255 255 / 0.65);
+}
+
+[data-skin="neon"] .arc-card-heading-deco {
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  background: oklch(0.87 0.15 200);
+  box-shadow: 0 0 8px oklch(0.87 0.15 200);
+}
+
+/* ghost: a dark pill tab that floats over the card's top edge, with a soft halo */
+[data-skin="ghost"] .arc-card-heading {
+  width: fit-content;
+  max-width: calc(100% + 0.5rem);
+  margin: -1.45rem 0 0.6rem -0.35rem;
+  padding: 0.38em 0.95em 0.38em 0.7em;
+  border: 0;
+  border-radius: 999px;
+  background: #1d2125;
+  box-shadow: 0 0 16px rgb(29 33 37 / 0.45);
+  color: #f4f1e8;
+  font-family: var(--font-wide), sans-serif;
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+[data-skin="ghost"] .arc-card-heading--flush {
+  margin: 0.5rem 0.5rem 0.5rem;
+}
+
+[data-skin="ghost"] .arc-card-heading-deco {
+  display: block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 999px;
+  background: oklch(0.68 0.19 268);
+  box-shadow: 0 0 8px oklch(0.68 0.19 268);
+}
+
+.arc-card-heading input::placeholder {
+  color: currentColor;
+  opacity: 0.5;
+}
+
+/* card headings follow the card's text alignment */
+.arc-card-heading[data-align="center"] {
+  justify-content: center;
+  text-align: center;
+}
+
+.arc-card-heading[data-align="right"] {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+[data-skin="ghost"] .arc-card-heading[data-align="center"] {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+[data-skin="ghost"] .arc-card-heading[data-align="right"] {
+  margin-left: auto;
+  margin-right: -0.35rem;
+}
+
+[data-skin="ghost"] .arc-card-heading--flush[data-align="right"] {
+  margin-right: 0.5rem;
+}
+
+/* ==========================================================================
+   GROUP HEADERS
+   The optional decorative band across the top of a board group (the "Header"
+   button; FrameNode in BoardCanvas.tsx). Each skin draws it differently. The
+   title keeps whatever font and size the user picked; sizes here are in em.
+   ========================================================================== */
+
+/* simple: a tinted band with a rule under it */
+.arc-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.5rem;
+  padding: 0.45em 0.9rem;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  border-bottom: 2px solid var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+  font-weight: 700;
+}
+
+.arc-group-header[data-align="center"] {
+  justify-content: center;
+}
+
+.arc-group-header[data-align="right"] {
+  justify-content: flex-end;
+}
+
+.arc-group-header-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* retro: a window title bar. Pinstripes run the full width, with the title set into them and a close box. */
+[data-skin="retro"] .arc-group-header {
+  position: relative;
+  justify-content: center;
+  padding: 0.3em 2em;
+  border-bottom: 1.5px solid var(--ink);
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, var(--ink) 0 1.5px, transparent 1.5px 5px);
+  background-clip: content-box;
+}
+
+[data-skin="retro"] .arc-group-header::before {
+  content: "";
+  position: absolute;
+  left: 0.6em;
+  top: 50%;
+  width: 0.7em;
+  height: 0.7em;
+  transform: translateY(-50%);
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+[data-skin="retro"] .arc-group-header-text,
+[data-skin="retro"] .arc-group-header input {
+  flex: 0 1 auto;
+  padding: 0 0.6em;
+  background: var(--paper);
+}
+
+/* neon: a glowing gradient bar with a cut corner */
+[data-skin="neon"] .arc-group-header {
+  padding: 0.5em 1.4em 0.5em 0.9rem;
+  border-bottom: 0;
+  background: linear-gradient(100deg, var(--neon-pink), var(--neon-violet));
+  clip-path: polygon(0 0, 100% 0, 100% 50%, calc(100% - 1.1em) 100%, 0 100%);
+  color: #fff;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgb(255 255 255 / 0.6);
+}
+
+[data-skin="neon"] .arc-group-header::before {
+  content: "";
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 10px var(--neon-cyan);
+}
+
+/* ghost: a solid dark capsule across the top of the group, with a glowing dot and a hatched tail */
+[data-skin="ghost"] .arc-group-header {
+  margin: 0.55rem 0.55rem 0.7rem;
+  padding: 0.5em 1.1em 0.5em 0.9em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--background);
+  gap: 0.6em;
+  box-shadow: 0 0 22px color-mix(in oklab, var(--ink) 45%, transparent);
+}
+
+[data-skin="ghost"] .arc-group-header .text-muted-foreground {
+  color: inherit;
+  opacity: 0.6;
+}
+
+[data-skin="ghost"] .arc-group-header::before {
+  content: "";
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 999px;
+  background: oklch(0.68 0.19 268);
+  box-shadow: 0 0 0 0.18em oklch(0.68 0.19 268 / 0.35), 0 0 14px oklch(0.68 0.19 268);
+}
+
+[data-skin="ghost"] .arc-group-header::after {
+  content: "";
+  flex: 1 1 3rem;
+  min-width: 1.5rem;
+  height: 0.65em;
+  margin-left: 0.4em;
+  opacity: 0.55;
+  background: repeating-linear-gradient(115deg, currentColor 0 0.14em, transparent 0.14em 0.5em);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%);
+  mask-image: linear-gradient(90deg, transparent, #000 35%);
+}
+
+[data-skin="ghost"] .arc-group-header input {
+  flex: 0 1 auto;
+}
+
+/* --- resize handles: big enough to grab, and the same size on screen at any zoom --- */
+.arc-board {
+  --board-zoom: 1;
+  --handle-scale: calc(1 / var(--board-zoom));
+}
+
+.arc-board .react-flow__resize-control.handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--background);
+  border-radius: 3px;
+  background-color: var(--ring);
+  transform: translate(-50%, -50%) scale(var(--handle-scale));
+}
+
+/* an invisible, larger grab area around each corner handle */
+.arc-board .react-flow__resize-control.handle::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+.arc-board .react-flow__resize-control.line {
+  border-color: var(--ring);
+}
+
+/* the edges can be dragged too: give each a wide invisible strip to catch the pointer */
+.arc-board .react-flow__resize-control.line::after {
+  content: "";
+  position: absolute;
+}
+
+.arc-board .react-flow__resize-control.line.left::after,
+.arc-board .react-flow__resize-control.line.right::after {
+  top: 0;
+  bottom: 0;
+  left: calc(-7px * var(--handle-scale));
+  right: calc(-7px * var(--handle-scale));
+}
+
+.arc-board .react-flow__resize-control.line.top::after,
+.arc-board .react-flow__resize-control.line.bottom::after {
+  left: 0;
+  right: 0;
+  top: calc(-7px * var(--handle-scale));
+  bottom: calc(-7px * var(--handle-scale));
+}
+
+/* the dots you drag from to connect cards, likewise */
+.arc-board .board-handle {
+  width: calc(11px * var(--handle-scale));
+  height: calc(11px * var(--handle-scale));
+}
+
+/* --- group headers sit above the group, not inside it --- */
+.arc-board .arc-group-header {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  margin: 0;
+  border-radius: var(--radius);
+}
+
+/* simple: a free-standing band needs its own outline */
+.arc-board .arc-group-header {
+  border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  border-bottom: 2px solid var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 10%, var(--background));
+}
+
+[data-skin="retro"] .arc-board .arc-group-header {
+  border: 1.5px solid var(--ink);
+  border-radius: 0.375rem;
+  background-color: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+[data-skin="neon"] .arc-board .arc-group-header {
+  border: 0;
+  border-radius: 0.375rem;
+  background: linear-gradient(100deg, var(--neon-pink), var(--neon-violet));
+}
+
+[data-skin="ghost"] .arc-board .arc-group-header {
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+/* --- group header alignment ---
+   The ghost header has decoration that stretches to fill the band, which fought with centring and
+   right-aligning. The dot now travels with the title, and the hatching goes wherever the title isn't:
+   after it (left), on both sides (centre), or before it (right). */
+[data-skin="ghost"] .arc-group-header::before {
+  content: none;
+}
+
+[data-skin="ghost"] .arc-group-header-text::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.6em;
+  border-radius: 999px;
+  vertical-align: 0.02em;
+  background: oklch(0.68 0.19 268);
+  box-shadow: 0 0 0 0.18em oklch(0.68 0.19 268 / 0.35), 0 0 14px oklch(0.68 0.19 268);
+}
+
+[data-skin="ghost"] .arc-group-header[data-align="center"]::before,
+[data-skin="ghost"] .arc-group-header[data-align="right"]::before {
+  content: "";
+  flex: 1 1 3rem;
+  min-width: 1.5rem;
+  width: auto;
+  height: 0.65em;
+  margin-right: 0.4em;
+  border-radius: 0;
+  opacity: 0.55;
+  background: repeating-linear-gradient(115deg, currentColor 0 0.14em, transparent 0.14em 0.5em);
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 35%);
+  mask-image: linear-gradient(270deg, transparent, #000 35%);
+}
+
+[data-skin="ghost"] .arc-group-header[data-align="right"]::after {
+  content: none;
+}
+
+[data-skin="ghost"] .arc-group-header-text {
+  flex: none;
+  max-width: 100%;
+}
+
+/* retro centres its title inside the stripes by default; honour left and right too */
+[data-skin="retro"] .arc-group-header[data-align="left"] {
+  justify-content: flex-start;
+}
+
+[data-skin="retro"] .arc-group-header[data-align="right"] {
+  justify-content: flex-end;
+}
+
+/* text-align has no say inside these flex bands; keep it from skewing wrapped titles */
+.arc-group-header {
+  text-align: left !important;
+}
+
+/* ghost: a wider gap between the header capsule and its group */
+[data-skin="ghost"] .arc-board .arc-group-header {
+  bottom: calc(100% + 1.1rem);
+}
+
+/* ghost: a quiet header. A light capsule in the same family as the group below it, dark text,
+   faint hatching; the cobalt dot is the only strong accent. (Dark mode: a dark capsule, light text.) */
+[data-skin="ghost"] .arc-board .arc-group-header {
+  border: 1px solid var(--hairline);
+  background: var(--popover);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+[data-skin="ghost"] .arc-group-header::after,
+[data-skin="ghost"] .arc-group-header[data-align="center"]::before,
+[data-skin="ghost"] .arc-group-header[data-align="right"]::before {
+  opacity: 0.22;
+}
+
+/* --- smart guides: the lines shown while a dragged card lines up with another (GuideLines in BoardCanvas.tsx) --- */
+.arc-guide {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--guide, #e0245e);
+  box-shadow: 0 0 0 0.5px var(--guide, #e0245e);
+}
+
+/* ghost: its toolbars are capsules, so their contents need more room at the rounded ends */
+[data-skin="ghost"] .arc-board .react-flow__panel > div {
+  padding-left: 0.85rem;
+  padding-right: 0.85rem;
+}
+
+/* --- rotating cards: invisible zones just outside each corner of a selected card (RotateKnob in
+   BoardCanvas.tsx). Hovering one shows a rotate cursor; dragging turns the card. --- */
+.arc-rotate-zone {
+  position: absolute;
+  width: calc(30px * var(--handle-scale));
+  height: calc(30px * var(--handle-scale));
+  pointer-events: auto;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='white' stroke-width='4.5'%3E%3Cpath d='M20 12a8 8 0 1 1-8-8c2.24 0 4.38.9 6 2.45L20 8.5'/%3E%3Cpath d='M20 4v4.5h-4.5'/%3E%3C/g%3E%3Cg stroke='%23111' stroke-width='2'%3E%3Cpath d='M20 12a8 8 0 1 1-8-8c2.24 0 4.38.9 6 2.45L20 8.5'/%3E%3Cpath d='M20 4v4.5h-4.5'/%3E%3C/g%3E%3C/svg%3E") 12 12, grab;
+}
+
+/* each zone sits diagonally outside its corner, leaving the corner itself to the resize handle */
+.arc-rotate-zone-tl {
+  left: calc(-36px * var(--handle-scale));
+  top: calc(-36px * var(--handle-scale));
+}
+
+.arc-rotate-zone-tr {
+  right: calc(-36px * var(--handle-scale));
+  top: calc(-36px * var(--handle-scale));
+}
+
+.arc-rotate-zone-bl {
+  left: calc(-36px * var(--handle-scale));
+  bottom: calc(-36px * var(--handle-scale));
+}
+
+.arc-rotate-zone-br {
+  right: calc(-36px * var(--handle-scale));
+  bottom: calc(-36px * var(--handle-scale));
+}
+
+/* resize handles win wherever the two overlap */
+.arc-board .react-flow__resize-control {
+  z-index: 20;
+}
+
+/* --- rotate zones, made easier to hit ---
+   In a tight grid the neighbouring cards were sitting on top of a selected card's rotate zones, so the
+   zones were mostly unreachable. A selected card now comes to the front, and the zones are larger and
+   start right at the edge of the corner's resize handle. */
+.arc-board .react-flow__node.selected:not(.react-flow__node-frame) {
+  z-index: 1000 !important;
+}
+
+.arc-rotate-zone {
+  width: calc(40px * var(--handle-scale));
+  height: calc(40px * var(--handle-scale));
+}
+
+.arc-rotate-zone-tl {
+  left: calc(-42px * var(--handle-scale));
+  top: calc(-42px * var(--handle-scale));
+}
+
+.arc-rotate-zone-tr {
+  right: calc(-42px * var(--handle-scale));
+  top: calc(-42px * var(--handle-scale));
+}
+
+.arc-rotate-zone-bl {
+  left: calc(-42px * var(--handle-scale));
+  bottom: calc(-42px * var(--handle-scale));
+}
+
+.arc-rotate-zone-br {
+  right: calc(-42px * var(--handle-scale));
+  bottom: calc(-42px * var(--handle-scale));
 }

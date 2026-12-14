@@ -21,6 +21,7 @@ model User {
   sessions            Session[]
   storyMembers        StoryMember[]
   passwordResetTokens PasswordResetToken[]
+  boards              Board[]
 }
 
 model PasswordResetToken {
@@ -67,6 +68,7 @@ model Story {
   sagas         Saga[]
   tags          Tag[]
   members       StoryMember[]
+  board         Board?
 }
 
 model StoryMember {
@@ -324,4 +326,23 @@ model Arc {
 
   @@index([storyId])
   @@index([sagaId])
+}
+// Brain-dump canvas. A board either belongs to a story (one per story, shared
+// with its members) or is standalone (storyId null, visible only to its owner).
+model Board {
+  id         String   @id @default(cuid())
+  title      String
+  data       Json     @default("{\"nodes\":[],\"edges\":[]}") // { nodes, edges } from the canvas
+  visibility String   @default("private") // private | public
+  shareToken String?  @unique // public link /share/<token>, live only while visibility = public
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  storyId String? @unique
+  story   Story?  @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
 }
