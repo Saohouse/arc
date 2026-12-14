@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { MapPageClient } from "./MapPageClient";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
+import { buildLocationsContext } from "@/lib/export-context";
 
 const MAP_WIDTH = 1000;
 const MAP_HEIGHT = 600;
@@ -380,14 +382,19 @@ export default async function MapPage() {
   const nodes = buildMapNodes(locations);
   const links = buildMapLinks(nodes);
 
+  const exportContext = await buildLocationsContext(currentStory.id, currentStory.name);
+
   return (
     <div className="space-y-6">
-      <div>
-        <div className="text-sm text-muted-foreground">Atlas / Map</div>
-        <h1 className="text-3xl font-semibold">🗺️ World Map</h1>
-        <p className="text-sm text-muted-foreground">
-          {currentStory.name} - Procedural hierarchical map with regions and roads.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <div className="text-sm text-muted-foreground">Atlas / Map</div>
+          <h1 className="text-3xl font-semibold">🗺️ World Map</h1>
+          <p className="text-sm text-muted-foreground">
+            {currentStory.name} - Procedural hierarchical map with regions and roads.
+          </p>
+        </div>
+        <ExportContextButton text={exportContext} />
       </div>
 
       {locations.length === 0 ? (

@@ -8,6 +8,7 @@ import { parseTagsString } from "@/lib/tags";
 import { SortableList } from "@/components/arc/SortableList";
 import { reorderLocations } from "@/lib/reorder-actions";
 import { ArrowUpDown } from "lucide-react";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
 
 type Location = {
   id: string;
@@ -381,6 +382,7 @@ type LocationsPageClientProps = {
   locations: Location[];
   tagColorMap: Map<string, string | null>;
   newLocationButton: React.ReactNode;
+  exportContext: string;
 };
 
 export function LocationsPageClient({
@@ -388,6 +390,7 @@ export function LocationsPageClient({
   locations,
   tagColorMap,
   newLocationButton,
+  exportContext,
 }: LocationsPageClientProps) {
   return (
     <div className="space-y-6">
@@ -403,7 +406,8 @@ export function LocationsPageClient({
               Physical places, hubs, and set pieces.
             </p>
           </div>
-          <div className="flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <ExportContextButton text={exportContext} />
             {newLocationButton}
           </div>
         </div>

@@ -3,6 +3,8 @@ import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { RoleGate } from "@/components/arc/RoleGate";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
+import { buildEpisodesContext } from "@/lib/export-context";
 
 export default async function EpisodesPage() {
   const currentStory = await requireStory();
@@ -31,6 +33,8 @@ export default async function EpisodesPage() {
     return status.charAt(0).toUpperCase() + status.slice(1);
   };
 
+  const exportContext = await buildEpisodesContext(currentStory.id, currentStory.name);
+
   return (
     <div className="space-y-8">
       {/* Header Section - Mobile Optimized */}
@@ -42,6 +46,8 @@ export default async function EpisodesPage() {
               Manage your story episodes and scenes for Instagram content.
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportContextButton text={exportContext} />
           <RoleGate allowedRoles={["editor", "admin"]}>
             <Link
               href="/episodes/new"
@@ -50,6 +56,7 @@ export default async function EpisodesPage() {
               New episode
             </Link>
           </RoleGate>
+          </div>
         </div>
       </div>
 

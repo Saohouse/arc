@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { parseTagsString } from "@/lib/tags";
 import { RoleGate } from "@/components/arc/RoleGate";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
+import { buildTagsContext } from "@/lib/export-context";
 
 export default async function TagsPage() {
   const currentStory = await requireStory();
@@ -64,6 +66,8 @@ export default async function TagsPage() {
   // Sort by usage count
   tagList.sort((a, b) => b.usageCount - a.usageCount);
 
+  const exportContext = await buildTagsContext(currentStory.id, currentStory.name);
+
   return (
     <div className="space-y-8">
       {/* Header Section - Mobile Optimized */}
@@ -75,6 +79,8 @@ export default async function TagsPage() {
               Manage tags across your {currentStory.name} story.
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportContextButton text={exportContext} />
           <RoleGate allowedRoles={["editor", "admin"]}>
             <Link
               href="/tags/new"
@@ -83,6 +89,7 @@ export default async function TagsPage() {
               Create custom tag
             </Link>
           </RoleGate>
+          </div>
         </div>
       </div>
 

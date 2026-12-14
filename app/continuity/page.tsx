@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
+import { formatContinuityContext } from "@/lib/export-context";
 
 type Issue = {
   id: string;
@@ -465,13 +467,25 @@ export default async function ContinuityPage() {
     }
   };
 
+  const exportContext = formatContinuityContext({
+    storyName: currentStory.name,
+    overallHealth,
+    imageCompleteness,
+    descriptionCompleteness,
+    tagsCompleteness,
+    issues,
+  });
+
   return (
     <div className="space-y-8">
-      <div className="space-y-2 sm:space-y-3">
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">⏱️ Continuity</h1>
-        <p className="text-sm sm:text-base text-muted-foreground tracking-tight">
-          Quality control and consistency checks for your world.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="space-y-2 sm:space-y-3">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">⏱️ Continuity</h1>
+          <p className="text-sm sm:text-base text-muted-foreground tracking-tight">
+            Quality control and consistency checks for your world.
+          </p>
+        </div>
+        <ExportContextButton text={exportContext} />
       </div>
 
       {/* Health Score */}

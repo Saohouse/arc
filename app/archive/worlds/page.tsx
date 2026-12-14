@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { RoleGate } from "@/components/arc/RoleGate";
 import { WorldsPageClient } from "./WorldsPageClient";
+import { buildWorldsContext } from "@/lib/export-context";
 
 export default async function WorldsPage() {
   const currentStory = await requireStory();
@@ -31,11 +32,14 @@ export default async function WorldsPage() {
     customTags.map((t) => [t.name, t.color])
   );
 
+  const exportContext = await buildWorldsContext(currentStory.id, currentStory.name);
+
   return (
     <WorldsPageClient
       storyId={currentStory.id}
       worlds={worlds}
       tagColorMap={tagColorMap}
+      exportContext={exportContext}
       newWorldButton={
         <RoleGate allowedRoles={["editor", "admin"]}>
           <Link

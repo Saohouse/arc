@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { RoleGate } from "@/components/arc/RoleGate";
 import { ObjectsPageClient } from "./ObjectsPageClient";
+import { buildObjectsContext } from "@/lib/export-context";
 
 export default async function ObjectsPage() {
   const currentStory = await requireStory();
@@ -31,11 +32,14 @@ export default async function ObjectsPage() {
     customTags.map((t) => [t.name, t.color])
   );
 
+  const exportContext = await buildObjectsContext(currentStory.id, currentStory.name);
+
   return (
     <ObjectsPageClient
       storyId={currentStory.id}
       objects={objects}
       tagColorMap={tagColorMap}
+      exportContext={exportContext}
       newObjectButton={
         <RoleGate allowedRoles={["editor", "admin"]}>
           <Link

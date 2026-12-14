@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { RoleGate } from "@/components/arc/RoleGate";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
+import { buildTimelineContext } from "@/lib/export-context";
 
 export default async function TimelinePage() {
   const currentStory = await requireStory();
@@ -75,6 +77,8 @@ export default async function TimelinePage() {
     }
   };
 
+  const exportContext = await buildTimelineContext(currentStory.id, currentStory.name);
+
   return (
     <div className="space-y-8">
       {/* Header Section - Mobile Optimized */}
@@ -87,6 +91,7 @@ export default async function TimelinePage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <ExportContextButton text={exportContext} />
             <Link
               href="/timeline/sagas"
               className="inline-flex items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted hover:border-foreground/30 hover:scale-[1.02] hover:shadow-md transition-all whitespace-nowrap touch-manipulation"

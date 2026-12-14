@@ -8,6 +8,7 @@ import { parseTagsString } from "@/lib/tags";
 import { SortableList } from "@/components/arc/SortableList";
 import { reorderWorlds } from "@/lib/reorder-actions";
 import { ArrowUpDown } from "lucide-react";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
 
 type World = {
   id: string;
@@ -198,6 +199,7 @@ type WorldsPageClientProps = {
   worlds: World[];
   tagColorMap: Map<string, string | null>;
   newWorldButton: React.ReactNode;
+  exportContext: string;
 };
 
 export function WorldsPageClient({
@@ -205,6 +207,7 @@ export function WorldsPageClient({
   worlds,
   tagColorMap,
   newWorldButton,
+  exportContext,
 }: WorldsPageClientProps) {
   return (
     <div className="space-y-6">
@@ -218,7 +221,8 @@ export function WorldsPageClient({
               Macro settings, timelines, and canon rulesets.
             </p>
           </div>
-          <div className="flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <ExportContextButton text={exportContext} />
             {newWorldButton}
           </div>
         </div>

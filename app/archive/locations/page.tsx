@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { RoleGate } from "@/components/arc/RoleGate";
 import { LocationsPageClient } from "./LocationsPageClient";
+import { buildLocationsContext } from "@/lib/export-context";
 
 export default async function LocationsPage() {
   const currentStory = await requireStory();
@@ -46,12 +47,14 @@ export default async function LocationsPage() {
   const tagColorMap = new Map<string, string | null>(
     customTags.map((t) => [t.name, t.color])
   );
+  const exportContext = await buildLocationsContext(currentStory.id, currentStory.name);
 
   return (
     <LocationsPageClient
       storyId={currentStory.id}
       locations={locations}
       tagColorMap={tagColorMap}
+      exportContext={exportContext}
       newLocationButton={
         <RoleGate allowedRoles={["editor", "admin"]}>
           <Link

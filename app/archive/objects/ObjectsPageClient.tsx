@@ -8,6 +8,7 @@ import { parseTagsString } from "@/lib/tags";
 import { SortableList } from "@/components/arc/SortableList";
 import { reorderObjects } from "@/lib/reorder-actions";
 import { ArrowUpDown } from "lucide-react";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
 
 type ObjectType = {
   id: string;
@@ -198,6 +199,7 @@ type ObjectsPageClientProps = {
   objects: ObjectType[];
   tagColorMap: Map<string, string | null>;
   newObjectButton: React.ReactNode;
+  exportContext: string;
 };
 
 export function ObjectsPageClient({
@@ -205,6 +207,7 @@ export function ObjectsPageClient({
   objects,
   tagColorMap,
   newObjectButton,
+  exportContext,
 }: ObjectsPageClientProps) {
   return (
     <div className="space-y-6">
@@ -217,7 +220,8 @@ export function ObjectsPageClient({
               Weapons, tools, artifacts, and collectibles.
             </p>
           </div>
-          <div className="flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <ExportContextButton text={exportContext} />
             {newObjectButton}
           </div>
         </div>

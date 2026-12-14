@@ -4,6 +4,7 @@ import { requireStory } from "@/lib/story";
 import { getCurrentUser } from "@/lib/auth";
 import { RoleGate } from "@/components/arc/RoleGate";
 import { CharactersPageClient } from "./CharactersPageClient";
+import { buildCharactersContext } from "@/lib/export-context";
 
 export default async function CharactersPage() {
   const currentStory = await requireStory();
@@ -53,12 +54,15 @@ export default async function CharactersPage() {
     customTags.map((t) => [t.name, t.color])
   );
 
+  const exportContext = await buildCharactersContext(currentStory.id, currentStory.name);
+
   return (
     <CharactersPageClient
       storyId={currentStory.id}
       characters={characters}
       tagColorMap={tagColorMap}
       canEdit={canEdit}
+      exportContext={exportContext}
       newCharacterButton={
         <RoleGate allowedRoles={["editor", "admin"]}>
           <Link

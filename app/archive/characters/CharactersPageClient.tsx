@@ -10,6 +10,7 @@ import { SortableList } from "@/components/arc/SortableList";
 import { reorderCharacters } from "@/lib/reorder-actions";
 import { deleteCharacters } from "@/lib/character-actions";
 import { ArrowUpDown, CheckSquare, Square } from "lucide-react";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
 
 type Character = {
   id: string;
@@ -548,6 +549,7 @@ type CharactersPageClientProps = {
   tagColorMap: Map<string, string | null>;
   newCharacterButton: React.ReactNode;
   canEdit: boolean;
+  exportContext: string;
 };
 
 export function CharactersPageClient({
@@ -556,6 +558,7 @@ export function CharactersPageClient({
   tagColorMap,
   newCharacterButton,
   canEdit,
+  exportContext,
 }: CharactersPageClientProps) {
   // Track deleted IDs so they stay hidden even if a background refresh
   // briefly returns stale data (e.g. Prisma Accelerate cache lag).
@@ -588,7 +591,8 @@ export function CharactersPageClient({
               Canon profiles for the Sao House universe.
             </p>
           </div>
-          <div className="flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <ExportContextButton text={exportContext} />
             {newCharacterButton}
           </div>
         </div>

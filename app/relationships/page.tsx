@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireStory } from "@/lib/story";
 import { RelationshipGraph } from "@/components/arc/RelationshipGraph";
 import { RoleGate } from "@/components/arc/RoleGate";
+import { ExportContextButton } from "@/components/arc/ExportContextButton";
+import { buildRelationshipsContext } from "@/lib/export-context";
 import { calculateCompatibility, getCompatibilityIcon, getCompatibilityLabel, getCompatibilityColor, type CompatibilityScore } from "@/lib/compatibility";
 
 export default async function RelationshipsPage() {
@@ -74,6 +76,8 @@ export default async function RelationshipsPage() {
     type: rel.type,
   }));
 
+  const exportContext = await buildRelationshipsContext(currentStory.id, currentStory.name);
+
   return (
     <div className="space-y-8">
       {/* Header Section - Mobile Optimized */}
@@ -85,6 +89,8 @@ export default async function RelationshipsPage() {
               Map connections between entities in your world.
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportContextButton text={exportContext} />
           <RoleGate allowedRoles={["editor", "admin"]}>
             <Link
               href="/relationships/new"
@@ -93,6 +99,7 @@ export default async function RelationshipsPage() {
               New relationship
             </Link>
           </RoleGate>
+          </div>
         </div>
       </div>
 
